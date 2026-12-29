@@ -18,3 +18,7 @@ Chiều cao tháp ước tính 3,4 m mỗi tầng. Không phải bản vẽ củ
 ## Landmark 81 và Vincom Center
 
 Bảng `L81` trong `app.js` ghi tầng dừng của 36 ống vuông. Tầng 6 đến 45 đọc từ bộ mặt bằng trên canhovinhomescentralpark.com.vn; phần trên tầng 45, giàn đỉnh và chiều cao mỗi tầng ước theo ảnh chụp. Khối đế (`tm`) là trung tâm thương mại, đường bao lấy từ OpenStreetMap.
+
+## Bản trên website Wix
+
+`python3 tools/trang_wix.py <commit đã push>` tạo `wix/mat-bang.html`, đặt lên website thành `/mat-bang.html`. Các file js tải từ jsDelivr theo đúng commit đó, nên repo cần ở chế độ công khai; sửa mô hình thì push, chạy lại lệnh với commit mới rồi tải file html lên.
