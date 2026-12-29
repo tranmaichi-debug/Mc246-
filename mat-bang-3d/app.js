@@ -166,7 +166,7 @@ function go(pos, tgt, ms = 1100) {
   fly = { a: cam.position.clone(), b: pos, c: ctl.target.clone(), d: tgt, t0: performance.now(), ms }; draw();
 }
 const fit = () => Math.max(1, 1.25 / cam.aspect);
-const CAMS = { all: () => { const c = V(120, -60, 125); return [c.clone().add(new THREE.Vector3(700, 560, 860).multiplyScalar(fit())), c]; }, river: () => { const c = V(60, -90, 95); return [c.clone().add(new THREE.Vector3(1010, 190, 330).multiplyScalar(fit())), c]; }, top: () => { const c = V(125, -75); return [c.clone().add(new THREE.Vector3(0, 1520 * fit(), 1)), c]; } };
+const CAMS = { all: () => { const c = V(120, -60, 125); return [c.clone().add(new THREE.Vector3(700, 560, 860).multiplyScalar(fit())), c]; }, river: () => { const c = V(60, -90, 95); return [c.clone().add(new THREE.Vector3(1010, 190, 330).multiplyScalar(fit())), c]; }, top: () => { const doc = cam.aspect < 1, h = 1520 * fit() * (doc ? .82 : 1), c = V(125, -75 - (doc ? .1 * 2 * h * Math.tan(cam.fov * Math.PI / 360) : 0)); return [c.clone().add(new THREE.Vector3(0, h, 1)), c]; } };
 const camTo = c => { leave(false); go(...CAMS[c]()); };
 function focus() {
   const u = unitOf(), c = C[S.k], h = topOf(S.k), t = V(...c, u ? yOf(S.floor) * .8 : h * .45);
@@ -191,13 +191,17 @@ for (const k in T) label(`<i style="background:${ZONES[T[k].z].mau}"></i><span c
 [['Vinmec', ...C.vinmec, 34], ['Vinschool', ...C.vinschool, 26], ['Ga metro Tân Cảng', ...C.ga, 30], ['Công viên ven sông', 337, -108, 6], ['Bến du thuyền', 440, 40, 6], ['Khu biệt thự The Villas', 285, 160, 18], ['Đường Nguyễn Hữu Cảnh', -365, -150, 6]].forEach(a => label(a[0], V(a[1], a[2], a[3]), 3));
 label('Sông Sài Gòn', V(560, -330, 3), 4, null, 'nuoc');
 const v3 = new THREE.Vector3(), eye = new THREE.Raycaster();
+let wasCao = false;
 function place() {
   const W = box.clientWidth, H = box.clientHeight, used = [], bar = $('bar').getBoundingClientRect(), y0 = box.getBoundingClientRect().top;
   const ls = labels.map(l => { v3.copy(l.pos).project(cam); return { l, x: (v3.x + 1) / 2 * W, y: (1 - v3.y) / 2 * H, z: v3.z, p: l.pr + (l.k && l.k === S.k ? 100 : 0) - v3.z * .5 }; }).sort((a, b) => b.p - a.p);
   const solid = Object.values(meshes);
+  // nhìn từ trên xuống: nhãn thu nhỏ còn mã tòa, đặt ngay giữa mái
+  const cao = cam.position.y - ctl.target.y > .85 * cam.position.distanceTo(ctl.target), g = cao ? 0 : 4;
+  if ($('labels').classList.toggle('cao', cao) !== wasCao) { wasCao = cao; labels.forEach(l => { l.w = l.h = 0; }); }
   for (const { l, x, y, z } of ls) {
     if (!l.w) { l.e.classList.remove('gon'); l.w = l.e.offsetWidth; l.h = l.e.offsetHeight; if (l.k) { l.e.classList.add('gon'); l.w2 = l.e.offsetWidth; } }
-    const at = w => { const r = [x - w / 2, y - l.h, x + w / 2, y]; return z < 1 && r[0] > 2 && r[2] < W - 2 && r[1] > 2 && r[3] < bar.top - y0 - 2 && !(r[2] > W - 74 && r[1] < 74) && !used.some(u => r[0] < u[2] + 4 && r[2] > u[0] - 4 && r[1] < u[3] + 3 && r[3] > u[1] - 3) && r; };
+    const at = w => { const b = cao && l.k ? y + l.h / 2 : y, r = [x - w / 2, b - l.h, x + w / 2, b]; return z < 1 && r[0] > 2 && r[2] < W - 2 && r[1] > 2 && r[3] < bar.top - y0 - 2 && !(r[2] > W - 74 && r[1] < 74) && !used.some(u => r[0] < u[2] + g && r[2] > u[0] - g && r[1] < u[3] + g && r[3] > u[1] - g) && r; };
     let r = at(l.w); const mini = !r && l.k; if (mini) r = at(l.w2);
     if (r && !l.k) { const v = l.pos.clone().sub(cam.position), n = v.length(); eye.set(cam.position, v.divideScalar(n)); eye.far = n; if (eye.intersectObjects(solid, true).length) r = null; }
     l.e.classList.toggle('gon', !!mini); l.e.style.visibility = r ? '' : 'hidden'; if (r) { used.push(r); l.e.style.transform = `translate(${r[0].toFixed(1)}px,${r[1].toFixed(1)}px)`; }

@@ -30,6 +30,10 @@ p{margin:0}
 #labels .gon .dai,#labels button:not(.gon) .ngan{display:none}
 #labels>span{font:600 13px/1.2 var(--s);color:#25405c;text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 7px #fff}
 #labels>span.nuoc{color:#1d5068;font-style:italic}
+#labels.cao button{font-size:10px;padding:3px 4px;border-radius:3px;box-shadow:0 0 2px #00234955}
+#labels.cao button i,#labels.cao button .dai{display:none}
+#labels.cao button .ngan{display:inline}
+#labels.cao>span{font-size:11px}
 #load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:8px;background:var(--sky);padding:24px;z-index:9}
 #bar{position:absolute;left:16px;right:16px;bottom:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:end;justify-content:space-between;pointer-events:none}
 #bar>*{pointer-events:auto}
@@ -86,6 +90,7 @@ a{color:var(--goldink)}
 @media(max-width:760px){
  body{grid-template:minmax(0,55fr) minmax(0,45fr)/minmax(0,1fr)}
  aside{border-left:0;border-top:3px solid var(--gold);padding:16px 16px 28px}#unit{margin-inline:-16px;padding-inline:16px}
+ #labels.cao button{font-size:9px;padding:1px 2px}
  h1{font-size:26px}h2{font-size:28px}
  #bar{left:8px;right:8px;bottom:8px;gap:6px}.grp button{padding:0 10px}
  #sun{padding:0 8px;gap:6px}#sun input{width:84px}#north{right:8px;top:8px}
