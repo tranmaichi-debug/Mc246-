@@ -80,10 +80,7 @@ aside{background:#fff;height:100%;overflow-y:auto;overscroll-behavior:contain;pa
 .dist{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:7px 10px;font-size:15px;align-items:center}
 .dist u{display:block;height:8px;background:var(--navy);border-radius:1px}
 .dist b{text-align:right;font-variant-numeric:tabular-nums}
-.note{font-size:14px;color:var(--mute);margin-top:10px}
-details{margin-top:24px;border-top:1px solid var(--line);padding-top:12px;font-size:14px;color:var(--mute)}
-summary{cursor:pointer;font:600 14px/2.2 var(--s);color:var(--navy)}
-details p+p{margin-top:8px}
+.src{font-size:13px;margin-top:20px}.src,.src a{color:var(--mute)}
 a{color:var(--goldink)}
 @media(max-width:1080px) and (min-width:761px){body{grid-template-columns:minmax(0,1fr) 340px}}
 @media(max-width:760px){
@@ -115,12 +112,7 @@ a{color:var(--goldink)}
     <div class="row" id="paint"></div>
     <h3>Chọn tòa</h3>
     <div id="zones"></div>
-    <details><summary>Nguồn và độ chính xác</summary>
-      <p>Vị trí và đường viền công trình, đường, mặt nước: Overture Maps, bản 16/12/2026, từ dữ liệu <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>. Đây không phải bản vẽ của chủ đầu tư.</p>
-      <p>Bố trí căn: chép từ <a href="https://bestvinhomes.com/layout-mat-bang-vinhomes-central-park-tan-cang/" target="_blank" rel="noopener">sơ đồ 18 tòa trên bestvinhomes.com</a>. Đây là tầng điển hình; ranh giới căn chia đều nên không dùng để đo diện tích, và có tầng bố trí khác.</p>
-      <p>Chiều cao tháp ước tính 3,4 m mỗi tầng. Hình khối Landmark 81 được giản lược, mái cao nhất đặt ở 461 m. Nhà xung quanh phần lớn không có số liệu chiều cao, chỉ mang tính minh họa; cây được rải ngẫu nhiên trong vùng cây xanh.</p>
-      <p>Hãy kiểm tra tại căn thật trước khi cam kết với khách về hướng nhìn hoặc nắng.</p>
-    </details>
+    <p class="src"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a>, Overture Maps</p>
   </section>
   <section id="tower" hidden>
     <button type="button" class="back" id="back">← Tất cả các tòa</button>
@@ -129,7 +121,6 @@ a{color:var(--goldink)}
     <div id="planBox"><h3>Mặt bằng tầng điển hình</h3><div id="plan"></div><div class="key" id="key"></div></div>
     <div id="unit" hidden></div>
     <h3>Khoảng cách đường chim bay</h3><div class="dist" id="dist"></div>
-    <p class="note" id="tNote"></p>
   </section>
 </aside>
 <script src="vendor/three.min.js"></script>

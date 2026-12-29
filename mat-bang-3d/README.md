@@ -2,7 +2,7 @@
 
 Mở `index.html` bằng trình duyệt (không cần cài gì). Thêm `#p7`, `#l3`, `#lp`… vào cuối địa chỉ để mở thẳng một tòa.
 
-- `app.js`: mô hình và giao diện. Số tầng, số căn, ghi chú từng tòa nằm trong bảng `T` ở đầu file.
+- `app.js`: mô hình và giao diện. Số tầng, số căn từng tòa nằm trong bảng `T` ở đầu file.
 - `data.js`: hình học, sinh tự động, không sửa tay.
 - `tools/`: dựng lại dữ liệu. Bố trí căn từng tòa nằm trong bảng `LAY` của `dung_du_lieu.py`.
 

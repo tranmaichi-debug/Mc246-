@@ -10,10 +10,10 @@ const ZONES = {
 // tang: số tầng; can: tổng số căn đã công bố; thang: số thang máy
 const T = {
   c1: { tang: 38, can: '353', thang: 8 }, c2: { tang: 47, can: '569', thang: 12 }, c3: { tang: 47, can: '525', thang: 10 },
-  p1: { tang: 38, thang: 12 }, p2: { tang: 40, thang: 10 }, p3: { tang: 42, thang: 10, ghi: 'Số tầng: trang của tòa ghi 42, có nguồn khác ghi 40.' },
-  p4: { tang: 43 }, p5: { tang: 47 }, p6: { tang: 50, ghi: 'Sơ đồ thể hiện 20 căn mỗi tầng (hai cánh A và B); có nguồn khác ghi 18.' }, p7: { tang: 47 },
-  l1: { tang: 47, can: '517' }, l2: { tang: 50, can: '650', ghi: 'Số tầng: có nguồn ghi 52.' }, l3: { tang: 50, can: '650' }, l4: { tang: 50, can: '672' }, l5: { tang: 50, can: '624' }, l6: { tang: 45, can: '585' },
-  lp: { tang: 50, thang: 13 }, l81: { tang: 81, ghi: 'Tầng căn hộ của Landmark 81 bố trí khác nhau theo độ cao, nên chưa có mặt bằng điển hình ở đây.' },
+  p1: { tang: 38, thang: 12 }, p2: { tang: 40, thang: 10 }, p3: { tang: 42, thang: 10 },
+  p4: { tang: 43 }, p5: { tang: 47 }, p6: { tang: 50 }, p7: { tang: 47 },
+  l1: { tang: 47, can: '517' }, l2: { tang: 50, can: '650' }, l3: { tang: 50, can: '650' }, l4: { tang: 50, can: '672' }, l5: { tang: 50, can: '624' }, l6: { tang: 45, can: '585' },
+  lp: { tang: 50, thang: 13 }, l81: { tang: 81 },
 };
 const PN = { 1: '#f4e3b5', 2: '#8cc294', 3: '#66a7d6', 4: '#dd7563' };
 const nameOf = k => k === 'lp' ? 'Landmark Plus' : { c: 'Central ', p: 'Park ', l: 'Landmark ' }[k[0]] + k.slice(1);
@@ -215,7 +215,7 @@ function info() {
   const k = S.k; $('home').hidden = !!k; $('tower').hidden = !k; document.querySelectorAll('#labels button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); if (!k) return;
   const t = T[k], cells = D.toa[k].cells; $('tName').textContent = nameOf(k); $('tLead').textContent = k === 'l81' ? ZONES.l81.mo : t.z === 'plus' ? ZONES.plus.mo : 'Phân khu ' + ZONES[t.z].ten;
   $('tNums').innerHTML = [[t.tang, 'tầng'], cells && [cells.length, 'căn mỗi tầng'], t.can && [t.can, 'căn cả tòa'], !t.can && t.thang && [t.thang, 'thang máy'], k === 'l81' && ['461 m', 'chiều cao']].filter(Boolean).map(a => `<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
-  $('planBox').hidden = !cells; if (cells) plan(); unitBox(); $('tNote').textContent = t.ghi || ''; $('tNote').hidden = !t.ghi;
+  $('planBox').hidden = !cells; if (cells) plan(); unitBox();
   const d = [['Bờ sông', near(C[k], D.song)], ['Vincom', Math.hypot(C[k][0] - C.l81[0], C[k][1] - C.l81[1])], ['Vinmec', Math.hypot(C[k][0] - C.vinmec[0], C[k][1] - C.vinmec[1])], ['Vinschool', Math.hypot(C[k][0] - C.vinschool[0], C[k][1] - C.vinschool[1])], ['Ga Tân Cảng', Math.hypot(C[k][0] - C.ga[0], C[k][1] - C.ga[1])]].filter(a => a[1] > 1);
   $('dist').innerHTML = d.map(a => `<span>${a[0]}</span><u style="width:${(a[1] / 10).toFixed(0)}%"></u><b>${Math.round(a[1] / 10) * 10} m</b>`).join('');
 }
@@ -234,7 +234,7 @@ function unitBox() {
   b.innerHTML = `<h3>Căn ${u.n}, ${u.b} phòng ngủ</h3><p>Mặt thoáng chính quay hướng <b>${dirName(u.d)}</b>. <span id="sunText"></span></p><label for="floor"><span>Tầng</span><b id="floorOut">${S.floor}</b></label><input id="floor" type="range" min="2" max="${T[S.k].tang}" value="${S.floor}"><button type="button" class="btn" id="look">Nhìn ra từ căn này</button>`;
   sunText(); $('floor').oninput = e => { S.floor = +e.target.value; $('floorOut').textContent = S.floor; marks(); draw(); }; $('floor').onchange = () => S.view ? lookOut() : focus(); $('look').onclick = lookOut;
 }
-function sunText() { const e = $('sunText'), u = unitOf(); if (!e || !u) return; const h = sunHours(u.d), m = $('season').selectedOptions[0].textContent.toLowerCase(); e.textContent = h.length ? `Vào ${m}, nắng có thể chiếu mặt này khoảng ${hh(h[0])} đến ${hh(h[h.length - 1])}, chưa tính bóng các tòa bên cạnh.` : `Vào ${m}, mặt này gần như không có nắng trực tiếp.`; }
+function sunText() { const e = $('sunText'), u = unitOf(); if (!e || !u) return; const h = sunHours(u.d), m = $('season').selectedOptions[0].textContent.toLowerCase(); e.textContent = h.length ? `Vào ${m}, nắng có thể chiếu mặt này khoảng ${hh(h[0])} đến ${hh(h[h.length - 1])}.` : `Vào ${m}, mặt này gần như không có nắng trực tiếp.`; }
 function pick(k, u = null, move = true) {
   leave(false); S.k = k; S.u = u; if (k) S.floor = Math.min(S.floor, T[k].tang); info(); marks(); $('side').scrollTop = 0; if (k && move) focus();
   try { history.replaceState(null, '', k ? '#' + k : location.pathname + location.search); } catch (e) {} draw();
