@@ -1,11 +1,11 @@
 {
 const $ = id => document.getElementById(id), D = window.VCP, FL = 3.4, BASE = 6;
 const ZONES = {
-  central: { ten: 'The Central', mau: '#c8963e', mo: 'Central 1 và 2 ở phía nam, Central 3 cạnh Vinschool.', toa: ['c1', 'c2', 'c3'] },
-  park: { ten: 'The Park', mau: '#5b9468', mo: '7 tòa quanh vườn nội khu, sát công viên ven sông.', toa: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'] },
-  landmark: { ten: 'The Landmark', mau: '#3f78ad', mo: '6 tòa quanh Landmark 81 và Vincom.', toa: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6'] },
-  plus: { ten: 'Landmark Plus', mau: '#b9604a', mo: 'Tòa căn hộ dịch vụ, cạnh Vinmec.', toa: ['lp'] },
-  l81: { ten: 'Landmark 81', mau: '#4b5f7d', mo: 'Tháp 461 m trên khối đế Vincom.', toa: ['l81'] },
+  central: { ten: 'The Central', mau: '#c8963e', toa: ['c1', 'c2', 'c3'] },
+  park: { ten: 'The Park', mau: '#5b9468', toa: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'] },
+  landmark: { ten: 'The Landmark', mau: '#3f78ad', toa: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6'] },
+  plus: { ten: 'Landmark Plus', mau: '#b9604a', toa: ['lp'] },
+  l81: { ten: 'Landmark 81', mau: '#4b5f7d', toa: ['l81'] },
 };
 // tang: số tầng; can: tổng số căn đã công bố; thang: số thang máy
 const T = {
@@ -212,12 +212,12 @@ function place() {
 // ---------- bảng thông tin
 const chip = (t, a, c) => `<button type="button" class="chip" ${a}>${c ? `<i style="background:${c}"></i>` : ''}${t}</button>`;
 $('paint').innerHTML = chip('Phân khu', 'data-p="zone"') + chip('Mọi loại căn', 'data-p="all"') + [1, 2, 3, 4].map(n => chip(n + ' PN', `data-p="${n}"`, PN[n])).join('');
-$('zones').innerHTML = Object.entries(ZONES).map(([z, o]) => `<div class="zone"><button type="button" data-k0="${o.toa[0]}" data-z="${z}"><i style="background:${o.mau}"></i>${o.ten}</button><p>${o.mo}</p>${o.toa.length > 1 ? `<div class="row">${o.toa.map(k => chip(k.toUpperCase(), `data-k="${k}" aria-label="${nameOf(k)}"`)).join('')}</div>` : ''}</div>`).join('');
+$('zones').innerHTML = Object.entries(ZONES).map(([z, o]) => `<div class="zone"><button type="button" data-k0="${o.toa[0]}" data-z="${z}"><i style="background:${o.mau}"></i>${o.ten}</button>${o.toa.length > 1 ? `<div class="row">${o.toa.map(k => chip(k.toUpperCase(), `data-k="${k}" aria-label="${nameOf(k)}"`)).join('')}</div>` : ''}</div>`).join('');
 $('key').innerHTML = [1, 2, 3, 4].map(n => `<span><i style="background:${PN[n]}"></i>${n} PN</span>`).join('');
 const near = (c, poly) => { let m = 1e9; for (const q of poly) for (const r of q) r.forEach((a, i) => { const b = r[(i + 1) % r.length], dx = b[0] - a[0], dy = b[1] - a[1], t = Math.max(0, Math.min(1, ((c[0] - a[0]) * dx + (c[1] - a[1]) * dy) / (dx * dx + dy * dy || 1))); m = Math.min(m, Math.hypot(c[0] - a[0] - t * dx, c[1] - a[1] - t * dy)); }); return m; };
 function info() {
   const k = S.k; $('home').hidden = !!k; $('tower').hidden = !k; document.querySelectorAll('#labels button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); if (!k) return;
-  const t = T[k], cells = D.toa[k].cells; $('tName').textContent = nameOf(k); $('tLead').textContent = k === 'l81' ? ZONES.l81.mo : t.z === 'plus' ? ZONES.plus.mo : 'Phân khu ' + ZONES[t.z].ten;
+  const t = T[k], cells = D.toa[k].cells; $('tName').textContent = nameOf(k);
   $('tNums').innerHTML = [[t.tang, 'tầng'], cells && [cells.length, 'căn mỗi tầng'], t.can && [t.can, 'căn cả tòa'], !t.can && t.thang && [t.thang, 'thang máy'], k === 'l81' && ['461 m', 'chiều cao']].filter(Boolean).map(a => `<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
   $('planBox').hidden = !cells; if (cells) plan(); unitBox();
   const d = [['Bờ sông', near(C[k], D.song)], ['Vincom', Math.hypot(C[k][0] - C.l81[0], C[k][1] - C.l81[1])], ['Vinmec', Math.hypot(C[k][0] - C.vinmec[0], C[k][1] - C.vinmec[1])], ['Vinschool', Math.hypot(C[k][0] - C.vinschool[0], C[k][1] - C.vinschool[1])], ['Ga Tân Cảng', Math.hypot(C[k][0] - C.ga[0], C[k][1] - C.ga[1])]].filter(a => a[1] > 1);
