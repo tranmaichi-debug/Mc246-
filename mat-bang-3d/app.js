@@ -6,6 +6,7 @@ const ZONES = {
   landmark: { ten: 'The Landmark', mau: '#3f78ad', toa: ['l1', 'l2', 'l3', 'l4', 'l5', 'l6'] },
   plus: { ten: 'Landmark Plus', mau: '#b9604a', toa: ['lp'] },
   l81: { ten: 'Landmark 81', mau: '#4b5f7d', toa: ['l81'] },
+  tm: { ten: 'Vincom Center Landmark 81', mau: '#a23f6c', toa: ['tm'] },
 };
 // tang: số tầng; can: tổng số căn đã công bố; thang: số thang máy
 const T = {
@@ -13,13 +14,14 @@ const T = {
   p1: { tang: 38, thang: 12 }, p2: { tang: 40, thang: 10 }, p3: { tang: 42, thang: 10 },
   p4: { tang: 43 }, p5: { tang: 47 }, p6: { tang: 50 }, p7: { tang: 47 },
   l1: { tang: 47, can: '517' }, l2: { tang: 50, can: '650' }, l3: { tang: 50, can: '650' }, l4: { tang: 50, can: '672' }, l5: { tang: 50, can: '624' }, l6: { tang: 45, can: '585' },
-  lp: { tang: 50, thang: 13 }, l81: { tang: 81 },
+  lp: { tang: 50, thang: 13 }, l81: { tang: 81 }, tm: { tang: 'B1–L5', san: '59.000' },
 };
 const PN = { 1: '#f4e3b5', 2: '#8cc294', 3: '#66a7d6', 4: '#dd7563' };
-const nameOf = k => k === 'lp' ? 'Landmark Plus' : { c: 'Central ', p: 'Park ', l: 'Landmark ' }[k[0]] + k.slice(1);
+const nameOf = k => k === 'lp' ? 'Landmark Plus' : k === 'tm' ? 'Vincom Center' : { c: 'Central ', p: 'Park ', l: 'Landmark ' }[k[0]] + k.slice(1);
 for (const z in ZONES) for (const k of ZONES[z].toa) T[k].z = z;
 const cen = f => { let a = 0, x = 0, y = 0; f.forEach((p, i) => { const q = f[(i + 1) % f.length], c = p[0] * q[1] - q[0] * p[1]; a += c; x += (p[0] + q[0]) * c; y += (p[1] + q[1]) * c; }); return [x / 3 / a, y / 3 / a]; };
-const C = {}; for (const k in D.toa) C[k] = cen(D.toa[k].f);
+D.toa.tm = { f: D.toa.l81.f }; // khối đế Landmark 81
+const C = {}; for (const k in D.toa) C[k] = cen(D.toa[k].f); C.l81 = cen(D.toa.l81.t461);
 const S = { k: null, u: null, floor: 20, paint: 'zone', hour: 9, season: 80, view: false };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -77,8 +79,8 @@ function facade(wall, glass, slab) {
   x.fillStyle = '#ffffff66'; x.fillRect(16, 78, 60, 4); x.fillStyle = wall; x.fillRect(44, 26, 4, 74); x.fillStyle = slab; x.fillRect(0, 112, 128, 6);
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = ren ? ren.capabilities.getMaxAnisotropy() : 1; return t;
 }
-const texHome = facade('#ffffff', '#8fa3b8', '#d2d6da'), texGlass = facade('#dfe8f0', '#7f9cb8', '#f6f9fb');
-const matHome = new THREE.MeshLambertMaterial({ map: texHome, vertexColors: true }), matGlass = new THREE.MeshLambertMaterial({ map: texGlass, vertexColors: true }), matPlain = new THREE.MeshLambertMaterial({ vertexColors: true });
+const texHome = facade('#ffffff', '#8fa3b8', '#d2d6da');
+const matHome = new THREE.MeshLambertMaterial({ map: texHome, vertexColors: true }), matPlain = new THREE.MeshLambertMaterial({ vertexColors: true });
 
 { // khu dân cư xung quanh, biệt thự, công trình công cộng
   const g = new Geo(), H = new Geo(), a = col('#d6d1c6'), b = col('#e0dcd2'); D.quanh.forEach(([h, f], i) => (h > 40 ? H : g).prism(f, 0, h, i % 3 ? a : b, col('#e8e4db'))); add(g.done(), matPlain, true); add(H.done(), matHome, true);
@@ -91,19 +93,46 @@ const matHome = new THREE.MeshLambertMaterial({ map: texHome, vertexColors: true
   const m = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial(), D.cay.length), M = new THREE.Matrix4(), K = ['#6d9a5b', '#7fab66', '#5c8a55', '#93b56d'].map(col);
   D.cay.forEach(([x, y, s], i) => { M.makeScale(2.7 * s, 3.6 * s, 2.7 * s).setPosition(x, 4.2 * s, -y); m.setMatrixAt(i, M); m.setColorAt(i, K[i % 4]); }); m.castShadow = m.receiveShadow = true; scene.add(m);
 }
-const topOf = k => k === 'l81' ? 461 : BASE + T[k].tang * FL;
+// Landmark 81: lưới 6x6 ống vuông 8,75 m, hàng đầu ở phía bắc. Số tới 81 là tầng mà ống dừng (theo mặt bằng từng tầng 6 đến 45),
+// số lớn hơn là cao độ mét ước theo ảnh chụp, 0 là không có ống
+const DE = 28, ONG = 8.75, caoTang = f => DE + (f - 6) * 4.73, L81 = [
+  [0, 27, 300, 300, 18, 11],
+  [44, 392, 392, 392, 31, 22],
+  [293, 378, 392, 392, 392, 288],
+  [293, 378, 392, 392, 392, 288],
+  [22, 42, 378, 378, 378, 45],
+  [0, 0, 285, 285, 42, 15]];
+const texTube = (() => { // kính xanh thép, nẹp đứng sáng, vạch sàn mảnh
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#86a0b8'; x.fillRect(0, 0, 128, 128);
+  x.fillStyle = '#6d8aa6'; x.fillRect(0, 34, 128, 56); x.fillStyle = '#c9d6e1'; x.fillRect(0, 116, 128, 12); x.fillStyle = '#a9bccd'; x.fillRect(62, 0, 5, 128); x.fillStyle = '#f3f6f8'; x.fillRect(0, 0, 16, 128); x.fillRect(118, 0, 10, 128);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; t.anisotropy = ren ? ren.capabilities.getMaxAnisotropy() : 1; return t;
+})(), texSpire = (() => { // giàn thép đỉnh tháp
+  const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.strokeStyle = '#eef3f7'; x.lineWidth = 9; x.strokeRect(0, 0, 64, 64); x.lineWidth = 5; x.beginPath(); x.moveTo(0, 0); x.lineTo(64, 64); x.moveTo(64, 0); x.lineTo(0, 64); x.stroke();
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.encoding = THREE.sRGBEncoding; return t;
+})(), texMall = (() => { // mặt dựng kính lớn
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#9fc0d6'; x.fillRect(6, 0, 122, 104); x.fillStyle = '#c4dae8'; x.fillRect(6, 0, 122, 40);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(1, .62); t.encoding = THREE.sRGBEncoding; t.anisotropy = ren ? ren.capabilities.getMaxAnisotropy() : 1; return t;
+})();
+const matTube = new THREE.MeshLambertMaterial({ map: texTube, vertexColors: true }), matSpire = new THREE.MeshLambertMaterial({ map: texSpire, vertexColors: true, transparent: true }), matMall = new THREE.MeshLambertMaterial({ map: texMall, vertexColors: true });
+const topOf = k => k === 'l81' ? 461 : k === 'tm' ? DE : BASE + T[k].tang * FL;
 const mix = (a, b, t) => col(a).lerp(col(b), t), meshes = {}, inset = (f, c, s) => f.map(p => [c[0] + (p[0] - c[0]) * s, c[1] + (p[1] - c[1]) * s]);
 for (const k in T) {
   const g = new THREE.Group(); g.userData.k = k; scene.add(g); meshes[k] = g;
   const part = (geo, m) => { const o = new THREE.Mesh(geo.done(), m); o.castShadow = o.receiveShadow = true; o.userData.k = k; g.add(o); return o; };
   const z = ZONES[T[k].z].mau, t = D.toa[k];
-  if (k === 'l81') { // bó ống vuông, thấp dần ra ngoài
-    part(new Geo().prism(t.f, 0, 22, col('#d9e3e8'), col('#c9d9b4')), matGlass);
-    const [o, a, , b] = t.t150, u = [a[0] - o[0], a[1] - o[1]], v = [b[0] - o[0], b[1] - o[1]], G = new Geo();
-    const H = [[118, 150, 172, 160, 142, 110], [150, 236, 268, 292, 222, 146], [176, 284, 372, 398, 262, 168], [158, 256, 410, 384, 302, 180], [140, 214, 296, 274, 240, 150], [108, 146, 164, 178, 154, 122]];
-    H.forEach((r, i) => r.forEach((h, j) => { const e = .004, P = (s, w) => [o[0] + u[0] * s + v[0] * w, o[1] + u[1] * s + v[1] * w]; G.prism([P(i / 6 + e, j / 6 + e), P((i + 1) / 6 - e, j / 6 + e), P((i + 1) / 6 - e, (j + 1) / 6 - e), P(i / 6 + e, (j + 1) / 6 - e)], 22, h, mix('#ffffff', '#b9cbdc', (i + j) % 2 * .5 + .2), col('#eef3f6')); }));
-    const c = cen(t.t150); G.prism(inset(t.t461, cen(t.t461), .55), 372, 432, col('#e8eef3')); part(G, matGlass);
-    const sp = new THREE.Mesh(new THREE.ConeGeometry(2.6, 34, 8), mat('#dfe6ec')); sp.position.copy(V(...cen(t.t461), 444)); sp.castShadow = true; sp.userData.k = k; g.add(sp);
+  if (k === 'tm') { // khối đế trung tâm thương mại
+    const G = new Geo(); G.prism(t.f, 0, DE - 1.6, mix('#ffffff', z, .18), mix('#ffffff', z, .55)); part(G, matMall);
+    part(new Geo().prism(inset(t.f, C.tm, 1.012), DE - 4.2, DE - 1.2, col(z), mix('#ffffff', z, .5)), matPlain);
+  } else if (k === 'l81') {
+    const [o, a, , b] = t.t150, unit = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; }, u = unit(o, a), r = unit(o, b), m = cen(t.t300);
+    const P = (x, y) => [m[0] + r[0] * x + u[0] * y, m[1] + r[1] * x + u[1] * y], G = new Geo(), B = new Geo(), xanh = col('#a3bf86'), mai = col('#dfe6ec'), toi = col('#4d5d6e');
+    const tube = (i, j, d) => { const x0 = (j - 3) * ONG - d, x1 = (j - 2) * ONG + d, y0 = (2 - i) * ONG - d, y1 = (3 - i) * ONG + d, e = 1.3; return [P(x0 + e, y0), P(x1 - e, y0), P(x1, y0 + e), P(x1, y1 - e), P(x1 - e, y1), P(x0 + e, y1), P(x0, y1 - e), P(x0, y0 + e)]; };
+    L81.forEach((row, i) => row.forEach((v, j) => { if (!v) return; const h = v <= 81 ? caoTang(v) : v;
+      G.prism(tube(i, j, -.12), DE - 1, h, mix('#ffffff', '#dbe5ee', (i + j) % 2), v <= 81 ? xanh : mai);
+      B.prism(tube(i, j, .06), DE - 1, DE + 4, toi); if (v > 81 && v < 310) B.prism(tube(i, j, .06), 274, 279, toi); if (v > 310) B.prism(tube(i, j, .06), h - 9, h - 6, toi); }));
+    part(G, matTube); B.prism([P(-7, -7), P(7, -7), P(7, 7), P(-7, 7)], 391, 397, col('#cfd6dc')); B.prism(inset(t.t461, C.l81, .5), 396, 453, col('#aebccb')); part(B, matPlain);
+    part(new Geo().prism(t.t461, 396, 455, col('#ffffff')), matSpire);
+    const sp = new THREE.Mesh(new THREE.CylinderGeometry(.35, .7, 8, 8), mat('#dfe6ec')); sp.position.copy(V(...C.l81, 457)); sp.userData.k = k; g.add(sp);
   } else {
     const top = topOf(k), c = C[k], w = mix('#ffffff', z, .34);
     const o = part(new Geo().prism(t.f, 0, top, w, mix('#ffffff', z, .6)), matHome); g.userData.zone = o;
@@ -111,8 +140,8 @@ for (const k in T) {
     const G = new Geo(); cr.forEach(f => G.prism(f, top, top + 6, col('#f4f3ef'))); part(G, matPlain);
   }
 }
-const ghost = new Map([matHome, matGlass, matPlain].map(m => { const g = m.clone(); g.transparent = true; g.opacity = .24; return [m, g]; }));
-function dim() { for (const k in meshes) meshes[k].traverse(o => { if (!o.isMesh || !ghost.has(o.userData.m ||= o.material)) return; o.material = S.k && S.k !== k && !S.view ? ghost.get(o.userData.m) : o.userData.m; }); draw(); }
+const ghost = new Map([matHome, matTube, matSpire, matMall, matPlain].map(m => { const g = m.clone(); g.transparent = true; g.opacity = .24; return [m, g]; }));
+function dim() { for (const k in meshes) meshes[k].traverse(o => { if (!o.isMesh || !ghost.has(o.userData.m ||= o.material)) return; o.material = S.k && S.k !== k && !(S.k === 'l81' && k === 'tm') && !S.view ? ghost.get(o.userData.m) : o.userData.m; }); draw(); }
 let pnMeshes = {};
 function paint() {
   for (const k in pnMeshes) { meshes[k].remove(pnMeshes[k]); pnMeshes[k].geometry.dispose(); } pnMeshes = {};
@@ -187,7 +216,7 @@ function leave(back = true) {
 // ---------- nhãn
 const labels = [];
 function label(html, pos, pr, k, cls) { const e = document.createElement(k ? 'button' : 'span'); e.innerHTML = html; if (cls) e.className = cls; if (k) { e.type = 'button'; e.dataset.k = k; e.onclick = () => pick(k); } $('labels').append(e); labels.push({ e, pos, pr, k }); }
-for (const k in T) label(`<i style="background:${ZONES[T[k].z].mau}"></i><span class="dai">${nameOf(k)}</span><span class="ngan">${k.toUpperCase()}</span>`, V(...C[k], topOf(k) + (k === 'l81' ? 6 : 14)), k === 'l81' ? 9 : k === 'lp' ? 8 : 6, k);
+for (const k in T) label(`<i style="background:${ZONES[T[k].z].mau}"></i><span class="dai">${nameOf(k)}</span><span class="ngan">${k === 'tm' ? 'TTTM' : k.toUpperCase()}</span>`, k === 'tm' ? V(64, 12, DE + 8) : V(...C[k], topOf(k) + (k === 'l81' ? 6 : 14)), k === 'l81' ? 9 : k === 'lp' || k === 'tm' ? 8 : 6, k);
 [['Vinmec', ...C.vinmec, 34], ['Vinschool', ...C.vinschool, 26], ['Ga metro Tân Cảng', ...C.ga, 30], ['Công viên ven sông', 337, -108, 6], ['Bến du thuyền', 440, 40, 6], ['Khu biệt thự The Villas', 285, 160, 18], ['Đường Nguyễn Hữu Cảnh', -365, -150, 6]].forEach(a => label(a[0], V(a[1], a[2], a[3]), 3));
 label('Sông Sài Gòn', V(560, -330, 3), 4, null, 'nuoc');
 const v3 = new THREE.Vector3(), eye = new THREE.Raycaster();
@@ -218,9 +247,9 @@ const near = (c, poly) => { let m = 1e9; for (const q of poly) for (const r of q
 function info() {
   const k = S.k; $('home').hidden = !!k; $('tower').hidden = !k; document.querySelectorAll('#labels button').forEach(b => b.classList.toggle('on', b.dataset.k === k)); if (!k) return;
   const t = T[k], cells = D.toa[k].cells; $('tName').textContent = nameOf(k);
-  $('tNums').innerHTML = [[t.tang, 'tầng'], cells && [cells.length, 'căn mỗi tầng'], t.can && [t.can, 'căn cả tòa'], !t.can && t.thang && [t.thang, 'thang máy'], k === 'l81' && ['461 m', 'chiều cao']].filter(Boolean).map(a => `<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+  $('tNums').innerHTML = [[t.tang, 'tầng'], cells && [cells.length, 'căn mỗi tầng'], t.can && [t.can, 'căn cả tòa'], !t.can && t.thang && [t.thang, 'thang máy'], t.san && [t.san, 'm² sàn'], k === 'l81' && ['461 m', 'chiều cao']].filter(Boolean).map(a => `<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
   $('planBox').hidden = !cells; if (cells) plan(); unitBox();
-  const d = [['Bờ sông', near(C[k], D.song)], ['Vincom', Math.hypot(C[k][0] - C.l81[0], C[k][1] - C.l81[1])], ['Vinmec', Math.hypot(C[k][0] - C.vinmec[0], C[k][1] - C.vinmec[1])], ['Vinschool', Math.hypot(C[k][0] - C.vinschool[0], C[k][1] - C.vinschool[1])], ['Ga Tân Cảng', Math.hypot(C[k][0] - C.ga[0], C[k][1] - C.ga[1])]].filter(a => a[1] > 1);
+  const d = [['Bờ sông', near(C[k], D.song)], ['Vincom', k === 'l81' ? 0 : Math.hypot(C[k][0] - C.tm[0], C[k][1] - C.tm[1])], ['Vinmec', Math.hypot(C[k][0] - C.vinmec[0], C[k][1] - C.vinmec[1])], ['Vinschool', Math.hypot(C[k][0] - C.vinschool[0], C[k][1] - C.vinschool[1])], ['Ga Tân Cảng', Math.hypot(C[k][0] - C.ga[0], C[k][1] - C.ga[1])]].filter(a => a[1] > 1);
   $('dist').innerHTML = d.map(a => `<span>${a[0]}</span><u style="width:${(a[1] / 10).toFixed(0)}%"></u><b>${Math.round(a[1] / 10) * 10} m</b>`).join('');
 }
 function plan() { // xoay trục dài nằm ngang, bắc chỉ bằng mũi tên
@@ -240,7 +269,7 @@ function unitBox() {
 }
 function sunText() { const e = $('sunText'), u = unitOf(); if (!e || !u) return; const h = sunHours(u.d), m = $('season').selectedOptions[0].textContent.toLowerCase(); e.textContent = h.length ? `Vào ${m}, nắng có thể chiếu mặt này khoảng ${hh(h[0])} đến ${hh(h[h.length - 1])}.` : `Vào ${m}, mặt này gần như không có nắng trực tiếp.`; }
 function pick(k, u = null, move = true) {
-  leave(false); S.k = k; S.u = u; if (k) S.floor = Math.min(S.floor, T[k].tang); info(); marks(); $('side').scrollTop = 0; if (k && move) focus();
+  leave(false); S.k = k; S.u = u; if (k && D.toa[k].cells) S.floor = Math.min(S.floor, T[k].tang); info(); marks(); $('side').scrollTop = 0; if (k && move) focus();
   try { history.replaceState(null, '', k ? '#' + k : location.pathname + location.search); } catch (e) {} draw();
 }
 function pickUnit(n) { S.u = S.u === n ? null : n; const v = S.view; leave(false); plan(); unitBox(); marks(); if (v && S.u) lookOut(); else focus(); $('plan').querySelector(`[data-u="${n}"]`)?.focus({ preventScroll: true }); }
@@ -278,5 +307,5 @@ function start(saved) {
 }
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ ...S }));
 hot?.ready ? hot.ready(start) : start(hot?.data);
-window.__vcp = { S, pick, pickUnit, lookOut, leave, camTo };
+window.__vcp = { go, V, S, pick, pickUnit, lookOut, leave, camTo };
 }
